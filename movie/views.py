@@ -1,5 +1,4 @@
 import logging
-
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse, reverse_lazy
 from django.views.generic import (
@@ -12,7 +11,6 @@ from django.views.generic import (
 from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.renderers import BrowsableAPIRenderer, JSONRenderer
-
 from . import services
 from .forms import EntryForm
 from .models import Movie, UserMovieEntry

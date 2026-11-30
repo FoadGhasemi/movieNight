@@ -1,9 +1,12 @@
 import requests
 from django.conf import settings
+from .movie.models import UserMovieEntry
+
 
 TMDB_SEARCH_URL = "https://api.themoviedb.org/3/search/movie"
 TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p/w342"
 TMDB_MOVIE_URL = "https://api.themoviedb.org/3/movie/{tmdb_id}"
+TMDB_RECOMMENDATION_URL = "https://api.themoviedb.org/3/movie/{tmdb_id}/recommendations"
 
 
 class TMDBError(Exception):
@@ -68,3 +71,35 @@ def get_movie(tmdb_id):
         raise TMDBError(f"TMDB request failed: {exc}") from exc
 
     return _to_movie_dict(response.json())
+
+
+def get_recommendations(tmdb_id):
+    try:
+        response = requests.get(
+            TMDB_RECOMMENDATION_URL.format(tmdb_id=tmdb_id),
+            headers={
+                "Authorization": f"Bearer {settings.TMDB_READ_TOKEN}",
+                "accept": "application/json",
+            },
+            timeout=5,
+        )
+        if response.status_code == 404:
+            raise TMDBNotFound(f"TMDB has no movie with id {tmdb_id}")
+        response.raise_for_status()
+    except requests.RequestException as exc:
+        raise TMDBError(f"TMDB request failed: {exc}") from exc
+    return [_to_movie_dict(r) for r in response.json().get("results", [])]
+
+
+"""Input:   user
+Output:  the Movie from the user's highest-rated entry, or None
+Rules:   only this user's entries; ignore entries with no rating;
+         on a tie, the most recently added wins"""
+def get_seed_movie(user):
+    entry = (
+        UserMovieEntry.objects
+        .filter(user=user, rating__isnull=False)
+        .select_related("movie")
+        .order_by("-rating", "-date_added")
+        .first()
+    )
