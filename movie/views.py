@@ -14,6 +14,7 @@ from rest_framework.renderers import BrowsableAPIRenderer, JSONRenderer
 from . import services
 from .forms import EntryForm
 from .models import Movie, UserMovieEntry
+from .recommendations import get_recommendations_for_user
 from .serializers import AddEntrySerializer, MovieEntrySerializer
 
 logger = logging.getLogger(__name__)
@@ -47,6 +48,13 @@ class MyMoviesListView(ListView):
 
         return UserMovieEntry.objects.filter(user=self.request.user).select_related('movie')
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.request.user.is_authenticated:
+            seed, recs = get_recommendations_for_user(user=self.request.user)
+            context["seed_movie"] = seed
+            context["recommendations"] = recs
+        return context
 
 
 class EntryListCreateAPIView(generics.ListCreateAPIView):
