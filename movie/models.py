@@ -35,6 +35,31 @@ class Movie(models.Model):
         return reverse("movie:detail", args=[self.slug])
 
 
+class RecommendationResult(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        DONE = "done", "Done"
+        FAILED = "failed", "Failed"
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+        related_name="recommendation_results",
+    )
+    seed_movie = models.ForeignKey(
+        Movie, null=True, blank=True, on_delete=models.SET_NULL
+    )
+    status = models.CharField(
+        max_length=10, choices=Status.choices, default=Status.PENDING
+    )
+    items = models.JSONField(default=list, blank=True)
+    error = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
 class UserMovieEntry(models.Model):
     """The 'User Interaction' - This is what the user actually tracks"""
 
