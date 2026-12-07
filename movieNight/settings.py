@@ -30,6 +30,7 @@ INTERNAL_IPS = [
     "127.0.0.1",
 ]
 
+CELERY_BROKER_URL = os.environ["CELERY_BROKER_URL"]
 
 AUTH_USER_MODEL = 'user.User'
 

@@ -39,8 +39,6 @@ def get_seed_movie(user):
     return entry.movie if entry else None
 
 
-"""Remember TMDB's answer for each movie id for an hour.
- Anyone whose seed is that movie reuses the same answer."""
 RECS_CACHE_SECONDS = 60 * 60
 def get_cached_recommendations(tmdb_id):
     return cache.get_or_set(
