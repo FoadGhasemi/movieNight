@@ -5,7 +5,7 @@ from rest_framework.exceptions import APIException
 
 from . import services
 from .importing import get_or_import_movie
-from .models import Movie, UserMovieEntry
+from .models import Movie, UserMovieEntry, RecommendationResult
 
 logger = logging.getLogger(__name__)
 
@@ -58,3 +58,13 @@ class AddEntrySerializer(serializers.Serializer):
 
     def to_representation(self, instance):                  # reply in the familiar shape
         return MovieEntrySerializer(instance, context=self.context).data
+
+
+class RecommendationResultSerializer(serializers.ModelSerializer):
+    seed_movie = serializers.StringRelatedField()   # It calls str() on the related object, shows the movie's title
+
+    class Meta:
+        model = RecommendationResult
+        fields = ("id", "status", "seed_movie", "items", "error",
+                  "created_at", "updated_at")
+        read_only_fields = fields

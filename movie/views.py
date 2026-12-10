@@ -1,6 +1,7 @@
 import logging
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse, reverse_lazy
+from django.views import View
 from django.views.generic import (
     DeleteView,
     DetailView,
@@ -8,14 +9,20 @@ from django.views.generic import (
     TemplateView,
     UpdateView,
 )
-from rest_framework import generics
+from rest_framework import generics, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.renderers import BrowsableAPIRenderer, JSONRenderer
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
 from . import services
 from .forms import EntryForm
 from .models import Movie, UserMovieEntry
 from .recommendations import get_recommendations_for_user
-from .serializers import AddEntrySerializer, MovieEntrySerializer
+from .serializers import AddEntrySerializer, MovieEntrySerializer, RecommendationResultSerializer
+from django.contrib.auth import get_user_model
+from .models import RecommendationResult
+from .tasks import generate_recommendations
 
 logger = logging.getLogger(__name__)
 
@@ -35,6 +42,32 @@ class MovieSearchView(TemplateView):
                 logger.warning("TMDB search failed for %r", q, exc_info=True)
                 context["error"] = "Movie search is unavailable right now. Please try again."
         return context
+
+
+def create_recommendationresult(user):
+    result = RecommendationResult.objects.create(user=user)
+
+    #transaction.on_commit(lambda: generate_recommendations.delay(result.id))
+    generate_recommendations.delay(result.id)
+    return result
+
+
+class RecommendationRequestView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        result = create_recommendationresult(request.user)
+        return Response(
+            RecommendationResultSerializer(result).data,
+            status=status.HTTP_202_ACCEPTED,
+        )
+
+class RecommendationResultDetailView(generics.RetrieveAPIView):
+    permission_classes = [IsAuthenticated]
+    serializer_class = RecommendationResultSerializer
+
+    def get_queryset(self):
+        return RecommendationResult.objects.filter(user=self.request.user)
 
 
 class MyMoviesListView(ListView):

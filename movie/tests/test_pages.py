@@ -30,3 +30,4 @@ class PageViewOwnershipTests(TestCase):
 
         self.assertEqual(res.status_code, 404)
         self.assertTrue(UserMovieEntry.objects.filter(pk=self.alice_entry.pk).exists())
+
