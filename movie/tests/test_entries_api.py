@@ -115,4 +115,3 @@ class EntryListCreateTests(EntryAPITestCase):
 
         self.assertEqual(res.status_code, 502)
         self.assertEqual(UserMovieEntry.objects.count(), 0)
-
