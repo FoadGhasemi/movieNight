@@ -3,6 +3,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from movie.models import Movie, RecommendationResult
 from movie.tasks import generate_recommendations
+from ..services import TMDBError
 
 User = get_user_model()
 
@@ -29,3 +30,12 @@ class GenerateRecommendationsTests(TestCase):
         self.assertEqual(self.result.seed_movie, self.movie)
         self.assertEqual(self.result.items, [{"title": "A"}])
         mock_recs.assert_called_once_with(self.alice)
+
+    @patch("movie.tasks.get_recommendations_for_user", side_effect=TMDBError("down"))
+    def test_tmdb_error_marks_the_row_failed(self, mock_recs):
+        generate_recommendations(self.result.id)
+
+        self.result.refresh_from_db()
+        self.assertEqual(self.result.status, RecommendationResult.Status.FAILED)
+        self.assertEqual(self.result.items, [])
+        self.assertNotEqual(self.result.error, "")

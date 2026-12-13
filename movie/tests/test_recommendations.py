@@ -109,7 +109,8 @@ class GetRecommendationsForUserTests(TestCase):
     def test_failed_response_gets_back_no_recommendations(self, mock_recs):
         UserMovieEntry.objects.create(user=self.alice, movie=self.movie, rating=9)
 
-        self.assertEqual(get_recommendations_for_user(self.alice), (self.movie, []))
+        with self.assertRaises(TMDBError):
+            get_recommendations_for_user(self.alice)
 
 
 class GetCachedRecommendationsTests(SimpleTestCase):

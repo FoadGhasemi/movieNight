@@ -7,7 +7,6 @@ from django.core.cache import cache
 
 TMDB_RECOMMENDATION_URL = "https://api.themoviedb.org/3/movie/{tmdb_id}/recommendations"
 
-logger = logging.getLogger(__name__)
 
 
 def get_recommendations(tmdb_id):
@@ -53,10 +52,4 @@ def get_recommendations_for_user(user):
     if seed is None:
         return None, []
 
-    try:
-        return seed, get_cached_recommendations(seed.tmdb_id)
-    except TMDBError:
-        logger.warning(
-            "TMDB recommendations failed for movie %s", seed.title, exc_info=True
-        )
-        return seed, []
+    return seed, get_cached_recommendations(seed.tmdb_id)
