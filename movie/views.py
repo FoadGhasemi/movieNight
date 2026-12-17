@@ -1,7 +1,7 @@
 import logging
+
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse, reverse_lazy
-from django.views import View
 from django.views.generic import (
     DeleteView,
     DetailView,
@@ -17,11 +17,12 @@ from rest_framework.views import APIView
 
 from . import services
 from .forms import EntryForm
-from .models import Movie, UserMovieEntry
-from .recommendations import get_recommendations_for_user
-from .serializers import AddEntrySerializer, MovieEntrySerializer, RecommendationResultSerializer
-from django.contrib.auth import get_user_model
-from .models import RecommendationResult
+from .models import Movie, RecommendationResult, UserMovieEntry
+from .serializers import (
+    AddEntrySerializer,
+    MovieEntrySerializer,
+    RecommendationResultSerializer,
+)
 from .tasks import generate_recommendations
 
 logger = logging.getLogger(__name__)

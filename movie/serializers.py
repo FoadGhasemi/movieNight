@@ -5,7 +5,7 @@ from rest_framework.exceptions import APIException
 
 from . import services
 from .importing import get_or_import_movie
-from .models import Movie, UserMovieEntry, RecommendationResult
+from .models import Movie, RecommendationResult, UserMovieEntry
 
 logger = logging.getLogger(__name__)
 

@@ -1,8 +1,10 @@
+import logging
+
 from celery import shared_task
+
 from .models import RecommendationResult
 from .recommendations import get_recommendations_for_user
 from .services import TMDBError
-import logging
 
 logger = logging.getLogger(__name__)
 

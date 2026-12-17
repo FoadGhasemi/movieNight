@@ -1,8 +1,11 @@
 from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
+
 from movie.models import Movie, RecommendationResult
 from movie.tasks import generate_recommendations
+
 from ..services import TMDBError
 
 User = get_user_model()

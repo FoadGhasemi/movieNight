@@ -1,8 +1,10 @@
 from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
+
 from movie.models import RecommendationResult
 
 User = get_user_model()

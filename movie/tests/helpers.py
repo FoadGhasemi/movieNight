@@ -1,9 +1,12 @@
-from rest_framework.test import APITestCase
 from unittest.mock import patch
+
 import requests
 from django.contrib.auth import get_user_model
 from django.urls import reverse
+from rest_framework.test import APITestCase
+
 from movie.models import Movie, UserMovieEntry
+
 User = get_user_model()
 
 class EntryAPITestCase(APITestCase):

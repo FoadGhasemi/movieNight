@@ -1,14 +1,19 @@
 from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase
+
 from .. import services
-from .helpers import fake_response
 from ..models import Movie, UserMovieEntry
+from ..recommendations import (
+    get_cached_recommendations,
+    get_recommendations,
+    get_recommendations_for_user,
+    get_seed_movie,
+)
 from ..services import TMDBError
-from django.test import TestCase
-from ..recommendations import get_seed_movie, get_recommendations_for_user, get_recommendations, \
-    get_cached_recommendations
+from .helpers import fake_response
 
 User = get_user_model()
 

@@ -1,8 +1,10 @@
 from django.contrib.auth import get_user_model
 from rest_framework import status
+
 from movie import services
 from movie.models import Movie, UserMovieEntry
-from .helpers import EntryAPITestCase, HEAT
+
+from .helpers import HEAT, EntryAPITestCase
 
 User = get_user_model()
 

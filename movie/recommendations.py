@@ -1,9 +1,9 @@
-import logging
 import requests
 from django.conf import settings
-from .models import UserMovieEntry
-from .services import TMDBNotFound, TMDBError, _to_movie_dict
 from django.core.cache import cache
+
+from .models import UserMovieEntry
+from .services import TMDBError, TMDBNotFound, _to_movie_dict
 
 TMDB_RECOMMENDATION_URL = "https://api.themoviedb.org/3/movie/{tmdb_id}/recommendations"
 

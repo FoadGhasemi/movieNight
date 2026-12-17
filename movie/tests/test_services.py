@@ -1,8 +1,11 @@
 from unittest.mock import patch
+
 import requests
 from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase
+
 from movie import services
+
 from .helpers import fake_response
 
 User = get_user_model()
