@@ -1,6 +1,12 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block extra_head %}
+<link
+        href="{% static 'movie/css/my_movies_and_search_style.css' %}"
+        rel="stylesheet"
+>
+{% endblock %}
+{% block content %}
 <div class="container mt-5 mb-5">
     <h2 class="mb-4 text-white">Petitions</h2>
     <p class="mb-4" style="color: lightgray">
@@ -48,12 +54,12 @@
         {% endfor %}
     </div>
 </div>
-{% endblock %}
-{% block content %}
-<link
-        href="{% static 'movie/css/my_movies_and_search_style.css' %}"
-        rel="stylesheet"
->
+
+<section id="recs">
+    <button id="get-recs">Recommend for me</button>
+    <p id="recs-status"></p>
+    <div id="recs-list"></div>
+</section>
 
 <script>
     document.querySelectorAll(".card").forEach((card) => {
@@ -66,6 +72,73 @@
         card.style.boxShadow = "none";
       });
     });
+
+    const RECS_URL = "{% url 'movie:api_recommendations' %}";
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const csrfToken = "{{ csrf_token }}";
+
+    const button = document.querySelector("#get-recs");
+    const statusEl = document.querySelector("#recs-status");
+
+    async function pollResult(id) {
+      for (let attempt = 0; attempt < 20; attempt++) {
+        const response = await fetch(`${RECS_URL}${id}/`);
+        const result = await response.json();
+        if (result.status !== "pending") return result;
+        await sleep(1500);
+      }
+      return null;   // gave up after about 30 seconds
+    }
+
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      statusEl.textContent = "Working on it...";
+
+      const response = await fetch(RECS_URL, {
+        method: "POST",
+        headers: { "X-CSRFToken": csrfToken },   // same value your search page uses
+      });
+      if (!response.ok) {
+        statusEl.textContent = "Could not start. Are you logged in?";
+        button.disabled = false;
+        return;
+      }
+
+      const created = await response.json();      // {id: 17, status: "pending", ...}
+      const result = await pollResult(created.id);
+
+      showResult(result);
+      button.disabled = false;
+    });
+
+      function showResult(result) {
+          const list = document.querySelector("#recs-list");
+          list.replaceChildren();                       // clear the old results
+
+          if (result === null)            { statusEl.textContent = "Taking too long. Try again in a minute."; return; }
+          if (result.status === "failed") { statusEl.textContent = result.error; return; }
+          if (result.items.length === 0)  { statusEl.textContent = "Rate a few movies first, then try again."; return; }
+
+          statusEl.textContent = `Because you watched ${result.seed_movie}`;
+          for (const item of result.items) {
+              const card = document.createElement("div");
+
+              if (item.poster_url) {                    // "" means no poster, so skip it
+                const img = document.createElement("img");
+                img.src = item.poster_url;
+                img.alt = item.title;
+                card.appendChild(img);
+              }
+
+              const title = document.createElement("p");
+              title.textContent = item.release_year
+                ? `${item.title} (${item.release_year})`
+                : item.title;
+              card.appendChild(title);
+
+              list.appendChild(card);
+            }
+    }
 </script>
 
 {% endblock %}

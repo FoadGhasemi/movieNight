@@ -8,11 +8,34 @@ on:
 jobs:
   test:
     runs-on: ubuntu-24.04
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: movienight
+          POSTGRES_USER: movienight
+          POSTGRES_PASSWORD: ci-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U movienight"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     env:
       SECRET_KEY: ci-only-not-a-real-secret
       DEBUG: "False"
       ALLOWED_HOSTS: localhost
       TMDB_READ_TOKEN: fake-token
+      CELERY_BROKER_URL: amqp://guest:guest@localhost:5672//
+      DB_NAME: movienight
+      DB_USER: movienight
+      DB_PASSWORD: ci-password
+      DB_HOST: localhost
+      DB_PORT: "5432"
+
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -21,4 +44,6 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: pip install ruff
-      - run: python manage.py test
+      - run: ruff check .
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py test movie.tests

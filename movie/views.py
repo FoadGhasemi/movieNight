@@ -9,14 +9,21 @@ from django.views.generic import (
     TemplateView,
     UpdateView,
 )
-from rest_framework import generics
+from rest_framework import generics, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.renderers import BrowsableAPIRenderer, JSONRenderer
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from . import services
 from .forms import EntryForm
-from .models import Movie, UserMovieEntry
-from .serializers import AddEntrySerializer, MovieEntrySerializer
+from .models import Movie, RecommendationResult, UserMovieEntry
+from .serializers import (
+    AddEntrySerializer,
+    MovieEntrySerializer,
+    RecommendationResultSerializer,
+)
+from .tasks import generate_recommendations
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +45,32 @@ class MovieSearchView(TemplateView):
         return context
 
 
+def create_recommendationresult(user):
+    result = RecommendationResult.objects.create(user=user)
+
+    #transaction.on_commit(lambda: generate_recommendations.delay(result.id))
+    generate_recommendations.delay(result.id)
+    return result
+
+
+class RecommendationRequestView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        result = create_recommendationresult(request.user)
+        return Response(
+            RecommendationResultSerializer(result).data,
+            status=status.HTTP_202_ACCEPTED,
+        )
+
+class RecommendationResultDetailView(generics.RetrieveAPIView):
+    permission_classes = [IsAuthenticated]
+    serializer_class = RecommendationResultSerializer
+
+    def get_queryset(self):
+        return RecommendationResult.objects.filter(user=self.request.user)
+
+
 class MyMoviesListView(ListView):
     model = UserMovieEntry
     template_name = 'movie/my_movies.html'
@@ -48,7 +81,6 @@ class MyMoviesListView(ListView):
             return UserMovieEntry.objects.none()
 
         return UserMovieEntry.objects.filter(user=self.request.user).select_related('movie')
-
 
 
 class EntryListCreateAPIView(generics.ListCreateAPIView):
