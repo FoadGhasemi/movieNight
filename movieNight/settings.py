@@ -35,6 +35,16 @@ CELERY_BROKER_URL = os.environ["CELERY_BROKER_URL"]
 
 AUTH_USER_MODEL = 'user.User'
 
+if not DEBUG:
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 3600
+
+# Deliberately not enabled: we run on a host-provided subdomain, and
+# preload/includeSubDomains are long-lived commitments for domains we own.
+SILENCED_SYSTEM_CHECKS = ["security.W005", "security.W021"]
+
 # Application definition
 
 INSTALLED_APPS = [
