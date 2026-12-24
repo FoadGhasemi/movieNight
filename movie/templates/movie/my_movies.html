@@ -8,11 +8,12 @@
 {% endblock %}
 {% block content %}
 <div class="container mt-5 mb-5">
-    <h2 class="mb-4 text-white">Petitions</h2>
+    <h2 class="mb-4 text-white">movie</h2>
     <p class="mb-4" style="color: lightgray">
-        Suggest new movies you think users would like added to the store and vote on
-        petitions created by others. The most supported petitions will help guide
-        which movies should be prioritized by the admin.
+        My Movies
+        Everything you've saved, in one place. Add movies from search, update their
+        status as you watch them, and rate the ones you've seen. Rate a few movies,
+        then press "Recommend for me" to get suggestions based on your highest-rated one.
     </p>
     <hr class="text-white"/>
 
@@ -20,22 +21,17 @@
     <div class="row">
         {% for entry in object_list %}
         <div class="col-md-6 col-lg-4 mb-4">
-            <div
-                    class="card shadow-sm h-100"
-                    style="
-              background-color: #111;
-              color: white;
-              border-radius: 2rem;
-              border: 2px solid;
-              border-image-slice: 1;
-              border-width: 2px;
-              border-image-source: linear-gradient(45deg, #ff6ec4, #7873f5);
-              transition: transform 0.3s ease, box-shadow 0.3s ease;
-            "
-            >
+            <div class="card movie-card shadow-sm h-100">
                 <div class="card-body d-flex flex-column" style="border-radius: 2rem">
-                    <h3 class="card-title">{{ entry.movie }}</h3>
+                    <h4 class="card-title">{{ entry.movie }}</h4>
                     <br>
+                    {% if entry.movie.poster_url %}
+                    <img src="{{ entry.movie.poster_url }}" alt="{{ entry.movie.title }}"
+                         class="card-img-top">
+                    {% else %}
+                    <img src="{% static 'img/Aboutimage.png' %}" alt="Placeholder"
+                         class="card-img-top">
+                    {% endif %}
                     add date:
                     <p class="card-text">{{ entry.date_added }}</p>
                     <div class="mt-auto">
@@ -55,11 +51,13 @@
     </div>
 </div>
 
-<section id="recs">
-    <button id="get-recs">Recommend for me</button>
-    <p id="recs-status"></p>
-    <div id="recs-list"></div>
-</section>
+<div class="container mb-5">
+    <section id="recs">
+        <button id="get-recs">Recommend for me</button>
+        <p id="recs-status" class="text-white mt-3"></p>
+        <div id="recs-list" class="row"></div>
+    </section>
+</div>
 
 <script>
     document.querySelectorAll(".card").forEach((card) => {
@@ -121,22 +119,33 @@
 
           statusEl.textContent = `Because you watched ${result.seed_movie}`;
           for (const item of result.items) {
-              const card = document.createElement("div");
+              const col = document.createElement("div");
+              col.className = "col-6 col-md-4 col-lg-3 mb-4";
 
-              if (item.poster_url) {                    // "" means no poster, so skip it
+              const card = document.createElement("div");
+              card.className = "card h-100 rec-card";
+
+              if (item.poster_url) {
                 const img = document.createElement("img");
+                img.className = "card-img-top";
                 img.src = item.poster_url;
                 img.alt = item.title;
                 card.appendChild(img);
               }
 
-              const title = document.createElement("p");
+              const body = document.createElement("div");
+              body.className = "card-body";
+
+              const title = document.createElement("h6");
+              title.className = "card-title";
               title.textContent = item.release_year
                 ? `${item.title} (${item.release_year})`
                 : item.title;
-              card.appendChild(title);
+              body.appendChild(title);
 
-              list.appendChild(card);
+              card.appendChild(body);
+              col.appendChild(card);
+              list.appendChild(col);
             }
     }
 </script>

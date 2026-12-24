@@ -147,11 +147,13 @@ USE_TZ = True
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+STATIC_URL = "static/"
+
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
 }
-STATICFILES_DIRS = [BASE_DIR, 'static']
+STATICFILES_DIRS = [BASE_DIR / 'static']
 
 LOGIN_URL = 'user:login'
 

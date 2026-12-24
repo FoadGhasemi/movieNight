@@ -142,7 +142,6 @@
         <div
                 style="margin-top: 6px; opacity: 0.9; font-size: clamp(12px, 1.3vw, 15px)"
         >
-            Stream anytime • New releases weekly • Curated picks for every mood
         </div>
     </div>
 </section>
@@ -190,7 +189,8 @@
                     <div style="padding: 12px 12px 14px">
                         <div style="font-weight: 700">{{ movie.title }}</div>
                         <div style="opacity: 0.85; font-size: 13px">
-                            {{ movie.genre|join:". " }} • {{ movie.release_year|date:"Y" }}
+                            {{ movie.genre|join:". " }}  {{ movie.release_year|date:"Y" }}
+                            {{ movie.description|truncatewords:"20" }}
                         </div>
                     </div>
                 </div>
