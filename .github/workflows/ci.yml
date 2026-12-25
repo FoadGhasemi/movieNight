@@ -30,11 +30,7 @@ jobs:
       ALLOWED_HOSTS: localhost
       TMDB_READ_TOKEN: fake-token
       CELERY_BROKER_URL: amqp://guest:guest@localhost:5672//
-      DB_NAME: movienight
-      DB_USER: movienight
-      DB_PASSWORD: ci-password
-      DB_HOST: localhost
-      DB_PORT: "5432"
+      DATABASE_URL: postgres://postgres:foad1385@db:5432/movienight
 
     steps:
       - uses: actions/checkout@v6
