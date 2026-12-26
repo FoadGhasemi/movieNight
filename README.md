@@ -107,6 +107,37 @@ The test modules are split by layer. Cache behaviour has its own tests: the seco
 
 Every push and pull request runs GitHub Actions on a clean machine with a real Postgres service: `ruff check`, a check that no model change is missing its migration, and the full test suite.
 
+## Production readiness
+
+MovieNight is prepared for deployment but is not currently hosted. The stack needs an always-on Celery worker, a RabbitMQ broker and PostgreSQL, and I did not find a free hosting tier that runs all three reliably. Everything else is in place, so deploying is a matter of configuration.
+
+What is already done:
+
+- **Production settings.** With `DEBUG` off, the app redirects HTTP to HTTPS, uses secure session and CSRF cookies, and sends an HSTS header (one hour for now, to be raised once HTTPS is confirmed to work). `python manage.py check --deploy` reports no issues. The two HSTS options for subdomains and browser preload are silenced on purpose, because they are long-lived commitments meant for a domain I own.
+- **Static files.** WhiteNoise serves them from `collectstatic` output, so no separate web server is needed for static files.
+- **Application server.** The Dockerfile's default command runs `collectstatic` and then gunicorn with three workers, listening on `$PORT` (default 8000). Docker Compose overrides it with `runserver` for development.
+- **Configuration.** Everything environment-specific comes from environment variables, including a single `DATABASE_URL`. There are no secrets in the repository or the image (`.dockerignore` keeps `.env` out of it).
+- **CI.** Every push runs lint, a migrations check and the test suite against a real PostgreSQL service.
+
+What a host needs to run:
+
+| Process | Command |
+| ------- | ------- |
+| Web | the image's default command (collectstatic, then gunicorn) |
+| Worker | `celery -A movieNight worker -l info` |
+| Broker | a RabbitMQ instance, address in `CELERY_BROKER_URL` |
+| Database | PostgreSQL, address in `DATABASE_URL` |
+
+Plus one release step, `python manage.py migrate`, and the environment variables listed under Configuration.
+
+To do once a host and domain are chosen:
+
+- Set `CSRF_TRUSTED_ORIGINS` to the site's `https://` address.
+- Set `SECURE_PROXY_SSL_HEADER`, because the host's proxy terminates HTTPS and forwards plain HTTP to the container; without it the HTTPS redirect would loop.
+- Use a shared cache such as Redis. The default cache is per process, so with several gunicorn and Celery processes it is only partly effective.
+- Run the container as a non-root user.
+- Raise `SECURE_HSTS_SECONDS` gradually after HTTPS is confirmed.
+
 ## Design decisions
 
 - **The server fetches movie details, not the browser.** The button sends only a `tmdb_id`. Never trust client-supplied data you can look up yourself.
@@ -122,7 +153,7 @@ Every push and pull request runs GitHub Actions on a clean machine with a real P
 
 - Recommendations come from TMDB's "similar movies" for one seed movie. Next: a content-based recommender (TF-IDF over genres and overview, cosine similarity) over the user's rated movies, with the TMDB baseline as the cold-start fallback. That is the slow computation the background worker is for.
 - Genres are not stored yet.
-- Not deployed yet (production settings, WhiteNoise, gunicorn, hosted Postgres).
+- Not deployed yet (getting a host).
 - No throttling on the recommendation endpoint yet.
 - 4 separate caches, one for each container, minimizing hits. redis would be useful to unify the caching.
 
